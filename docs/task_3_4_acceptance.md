@@ -178,3 +178,15 @@ for Task 3.1.
 Evidence:
 - [Dual-source graph](screenshots/airflow-dual-source-graph.png)
 - [Scheduled success](screenshots/airflow-dual-source-success.png)
+
+## Final hourly scheduling evidence
+
+28 November 2026:
+
+- 19:00 UTC: SUCCESS, 11 seconds, DAG v2.
+- 20:00 UTC: SUCCESS, 10.1 seconds, DAG v3.
+- 21:00 UTC: SUCCESS, 8.42 seconds, DAG v3.
+- All nine task executions succeeded.
+- Three consecutive scheduled hourly runs verified.
+
+See the [final Week 3 audit](week3_deliverables_audit.md).

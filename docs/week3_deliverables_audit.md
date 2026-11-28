@@ -133,8 +133,8 @@ Dual-source follow-up: Pull Request #16
 - [x] No DAG import errors.
 - [x] Targeted Airflow log credential scan passed.
 - [x] Pull requests merged.
-- [ ] Confirm three uninterrupted consecutive hourly
-      executions of the final dual-source DAG.
+- [x] Three consecutive successful hourly executions
+      of the dual-source DAG verified.
 
 Successful scheduled runs have been demonstrated.
 Earlier execution delays mean uninterrupted operation
@@ -234,7 +234,7 @@ Evidence:
 
 ## D3.7 — Weekly Reflection and Skills Tracker
 
-Implementation status: DOCUMENTS CREATED
+Implementation status: COMPLETE AND MERGED
 
 - [x] Week 3 reflection created.
 - [x] Technical achievements documented.
@@ -377,8 +377,6 @@ The audit was targeted rather than comprehensive.
 
 ## Outstanding Requirements and Limitations
 
-- Confirm uninterrupted consecutive scheduled runs
-  of the final dual-source Airflow DAG.
 - Obtain programme agreement on the PostgreSQL
   alert delivery fallback.
 - Complete the outstanding Week 2 peer-review exchange.
@@ -408,5 +406,54 @@ The remaining acceptance limitations are explicitly
 recorded and should not be represented as completed
 without supporting evidence.
 
-Final documentation commit and merge remain pending
-at the time of this audit.
+Final documentation was merged through Pull Request 17.
+The post-merge CI workflow passed.
+
+## Final consecutive hourly scheduling verification
+
+Verification date: 28 November 2026
+
+| Scheduled UTC | Actual start UTC | Completion UTC | Duration | DAG version | Result |
+|---|---|---|---|---|---|
+| 19:00 | 19:00:01 | 19:00:12 | 11 seconds | v2 | SUCCESS |
+| 20:00 | 20:00:00 | 20:00:10 | 10.1 seconds | v3 | SUCCESS |
+| 21:00 | 21:00:00 | 21:00:09 | 8.42 seconds | v3 | SUCCESS |
+
+All three executions were automatically scheduled.
+
+All nine task executions succeeded:
+
+- run_open_meteo
+- run_weatherapi
+- check_risk_alerts
+
+Three consecutive successful hourly runs: PASS.
+
+The DAG version changed from v2 to v3, but the
+same three-task dependency graph was observed.
+
+Evidence:
+
+- [19:00 execution](screenshots/airflow-dual-source-success.png)
+- [20:00 execution](screenshots/airflow-dual-source-2000-success.png)
+- [21:00 execution](screenshots/airflow-dual-source-2100-success.png)
+- [Airflow overview](screenshots/airflow-three-consecutive-successful-runs.png)
+
+## Final documentation CI verification
+
+Pull Request 17 successfully merged into main.
+
+Documentation commit: 74cdc2f
+
+Merge commit: 1d8853b
+
+| CI run | Trigger | Duration | Result |
+|---|---|---|---|
+| 14 | Documentation commit | 48 seconds | SUCCESS |
+| 15 | Documentation pull request | 1m 5s | SUCCESS |
+| 16 | Main branch merge | 1m 4s | SUCCESS |
+
+Evidence:
+
+- [Final successful CI](screenshots/ci-week3-final-main-success.png)
+- [Merged pull request](screenshots/week3-final-pr-merged.png)

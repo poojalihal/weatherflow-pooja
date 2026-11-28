@@ -1476,3 +1476,18 @@ GitHub Actions workflow passed.
 
 Remaining acceptance limitations are documented
 in the Week 3 deliverables audit.
+
+### Final hourly scheduling and CI evidence
+
+Three consecutive scheduled dual-source Airflow runs
+succeeded at 19:00, 20:00 and 21:00 UTC on
+28 November 2026.
+
+All nine task executions succeeded.
+
+Final documentation Pull Request 17 was merged,
+and CI run 16 passed on merge commit 1d8853b.
+
+- [Airflow scheduling evidence](docs/screenshots/airflow-three-consecutive-successful-runs.png)
+- [Final CI evidence](docs/screenshots/ci-week3-final-main-success.png)
+- [Final Week 3 audit](docs/week3_deliverables_audit.md)
