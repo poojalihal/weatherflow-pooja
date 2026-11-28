@@ -32,6 +32,13 @@ def main() -> int:
         help="Use the original full forecast window",
     )
 
+    run_parser.add_argument(
+        "--source",
+        choices=["open_meteo", "weatherapi", "all"],
+        default="all",
+        help="Select one or both forecast sources (default: all)",
+    )
+
     backfill_parser = subparsers.add_parser(
         "backfill",
         help="Load historical weather archive records",
@@ -94,6 +101,7 @@ def main() -> int:
             return run(
                 config,
                 incremental=not args.full,
+                source=args.source,
             )
 
         if args.command == "alerts":

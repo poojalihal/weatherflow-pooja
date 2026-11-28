@@ -35,21 +35,47 @@ def _request_json(
     params: dict,
     api: dict,
     city_name: str,
+    *,
+    secret: str | None = None,
 ) -> dict:
-    """Request JSON using the shared transient retry policy."""
-
+    """Request JSON with bounded retries; never expose secret-bearing URLs."""
     max_retries = api["max_retries"]
 
     for attempt in range(max_retries + 1):
         try:
-            response = requests.get(
-                url,
-                params=params,
-                timeout=api["timeout_seconds"],
-            )
+            if secret is None:
+                response = requests.get(
+                    url,
+                    params=params,
+                    timeout=api["timeout_seconds"],
+                )
+                response.raise_for_status()
+                return response.json()
 
-            response.raise_for_status()
-            return response.json()
+            # The CLI runs requests serially. Suppress HTTP debug output
+            # while a credential-bearing URL is in use.
+            previous_disable = logging.root.manager.disable
+            logging.disable(logging.CRITICAL)
+            try:
+                response = requests.get(
+                    url,
+                    params=params,
+                    timeout=api["timeout_seconds"],
+                    allow_redirects=False,
+                )
+                status = response.status_code
+                if not 200 <= status < 300:
+                    raise requests.HTTPError(
+                        f"HTTP {status}", response=response
+                    )
+                payload = response.json()
+                if not isinstance(payload, dict) or secret in json.dumps(
+                    payload, ensure_ascii=False
+                ):
+                    raise ValueError("Unsafe or unexpected response")
+                return payload
+            finally:
+                logging.disable(previous_disable)
 
         except requests.HTTPError as error:
             status = (
@@ -57,19 +83,41 @@ def _request_json(
                 if error.response is not None
                 else None
             )
+            if secret is not None:
+                safe_error = requests.RequestException(
+                    f"WeatherAPI HTTP {status}"
+                )
+                if status is None or not 500 <= status < 600:
+                    raise safe_error from None
+                last_error = safe_error
+            else:
+                if status is None or not 500 <= status < 600:
+                    raise
+                last_error = error
 
-            # Retry server errors only.
-            if status is None or not 500 <= status < 600:
-                raise
+        except requests.Timeout as error:
+            last_error = (
+                requests.RequestException("WeatherAPI request timed out")
+                if secret is not None else error
+            )
 
+        except requests.ConnectionError as error:
+            if secret is not None:
+                # WeatherAPI retries only timeouts and HTTP 5xx.
+                raise requests.RequestException(
+                    "WeatherAPI connection failed"
+                ) from None
             last_error = error
 
-        except (requests.Timeout, requests.ConnectionError) as error:
-            last_error = error
+        except (requests.RequestException, ValueError):
+            if secret is not None:
+                raise requests.RequestException(
+                    "WeatherAPI returned an invalid or unsafe response"
+                ) from None
+            raise
 
         if attempt < max_retries:
             wait = 2 ** attempt
-
             logger.warning(
                 "%s: request attempt %s failed (%s); retrying in %s seconds",
                 city_name,
@@ -77,11 +125,29 @@ def _request_json(
                 last_error,
                 wait,
             )
-
             time.sleep(wait)
 
-    raise last_error
+    raise last_error from None
 
+
+def fetch_weatherapi(city: dict, config: dict, key: str) -> dict:
+    """Request the configured rolling forecast without logging credentials."""
+    if not key or not key.strip():
+        raise ValueError("WEATHERAPI_KEY is missing")
+    settings = config["weatherapi"]
+    return _request_json(
+        settings["forecast_url"],
+        {
+            "key": key.strip(),
+            "q": f'{city["latitude"]},{city["longitude"]}',
+            "days": settings["forecast_days"],
+            "aqi": "no",
+            "alerts": "no",
+        },
+        config["api"],
+        city["name"],
+        secret=key.strip(),
+    )
 
 
 def fetch_window(

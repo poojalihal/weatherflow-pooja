@@ -20,6 +20,15 @@ def load_wmo_codes() -> pd.DataFrame:
         return pd.read_csv(file)
 
 
+def load_weatherapi_codes() -> pd.DataFrame:
+    """Load the offline WeatherAPI condition-code reference."""
+    reference = files("weatherflow").joinpath(
+        "reference", "weatherapi_codes.csv"
+    )
+    with reference.open("rb") as file:
+        return pd.read_csv(file)
+
+
 def save_processed(
     df: pd.DataFrame,
     processed_dir: Path,

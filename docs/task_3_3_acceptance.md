@@ -136,3 +136,14 @@ been verified.
 
 Task 3.3 must be revisited after Task 3.1 to close this
 remaining acceptance criterion.
+
+## Task 3.1 follow-up verification
+
+28 November 2026:
+
+- Docker missing WEATHERAPI_KEY test: PASS.
+- Clear missing-key error and exit code 1.
+- Both weather providers loaded successfully.
+- Default dual-source run verified.
+- Second execution retained 4080 warehouse facts.
+- Zero duplicate key groups.

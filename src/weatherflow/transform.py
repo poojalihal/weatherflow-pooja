@@ -67,6 +67,46 @@ def standardise_columns(df: pd.DataFrame) -> pd.DataFrame:
     return result
 
 
+def normalise_open_meteo(payload: dict, city: str) -> pd.DataFrame:
+    """Pure Open-Meteo adapter to canonical weather columns."""
+    result = standardise_columns(flatten_payload(payload, city))
+    result["is_daylight"] = result["is_day"].map(
+        {0: False, 1: True}
+    ).astype("boolean")
+    return result
+
+
+def normalise_weatherapi(payload: dict, city: str) -> pd.DataFrame:
+    """Pure WeatherAPI adapter; epoch seconds are the UTC authority."""
+    rows = []
+    location = payload["location"]
+    for day in payload["forecast"]["forecastday"]:
+        for hour in day["hour"]:
+            rows.append({
+                "city": city,
+                "time": pd.to_datetime(
+                    hour.get("time_epoch"), unit="s",
+                    utc=True, errors="coerce",
+                ),
+                "temperature_2m": hour.get("temp_c"),
+                "apparent_temperature": hour.get("feelslike_c"),
+                "relative_humidity_2m": hour.get("humidity"),
+                "precipitation": hour.get("precip_mm"),
+                "wind_speed_10m": hour.get("wind_kph"),
+                "weather_code": (hour.get("condition") or {}).get("code"),
+                "is_day": hour.get("is_day"),
+                "latitude": location.get("lat"),
+                "longitude": location.get("lon"),
+            })
+    if not rows:
+        raise ValueError("No WeatherAPI hourly records supplied")
+    result = standardise_columns(pd.DataFrame(rows))
+    result["is_daylight"] = result["is_day"].map(
+        {0: False, 1: True}
+    ).astype("boolean")
+    return result
+
+
 def add_weather_description(
     df: pd.DataFrame,
     lookup: pd.DataFrame,
@@ -169,13 +209,14 @@ def transform(
     ingested_at_utc: str,
     *,
     deduplicate_records: bool = True,
+    normaliser=normalise_open_meteo,
 ) -> pd.DataFrame:
-    """Apply the complete transformation sequence."""
+    """Apply a source adapter and the shared transformation sequence."""
     if not raw_records:
         raise ValueError("No raw weather records supplied")
 
     city_dfs = [
-        flatten_payload(payload, city)
+        normaliser(payload, city)
         for city, payload in raw_records
     ]
 
@@ -183,7 +224,6 @@ def transform(
 
     df["ingested_at_utc"] = ingested_at_utc
 
-    df = standardise_columns(df)
     df = add_weather_description(df, lookup)
     df = add_derived_metrics(df)
     if deduplicate_records:

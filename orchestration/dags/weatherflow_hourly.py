@@ -134,13 +134,17 @@ def weatherflow_hourly():
 
     open_meteo = BashOperator(
         task_id="run_open_meteo",
-        bash_command="python -m weatherflow run",
+        bash_command="python -m weatherflow run --source open_meteo",
         skip_on_exit_code=None,
         do_xcom_push=False,
     )
 
-    # Task 3.1 will add the WeatherAPI ingestion task
-    # and explicit --source selection for both sources.
+    weatherapi = BashOperator(
+        task_id="run_weatherapi",
+        bash_command="python -m weatherflow run --source weatherapi",
+        skip_on_exit_code=None,
+        do_xcom_push=False,
+    )
 
     alerts = BashOperator(
         task_id="check_risk_alerts",
@@ -149,7 +153,7 @@ def weatherflow_hourly():
         do_xcom_push=False,
     )
 
-    open_meteo >> alerts
+    open_meteo >> weatherapi >> alerts
 
 
 @dag(
