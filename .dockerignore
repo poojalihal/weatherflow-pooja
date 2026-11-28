@@ -34,3 +34,8 @@ docs/
 .vscode/
 build/
 dist/
+
+# Airflow runtime files
+orchestration/.env
+orchestration/logs/
+orchestration/config/

@@ -233,3 +233,8 @@ logs/
 
 # Generated data quality reports
 docs/dq_reports/
+
+# Airflow generated runtime files
+orchestration/.env
+orchestration/logs/
+orchestration/config/

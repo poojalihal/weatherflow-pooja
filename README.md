@@ -1339,3 +1339,74 @@ Additional documentation:
 
 - [Task 3.6 acceptance evidence](docs/task_3_6_acceptance.md)
 - [ADR 0003: Alert delivery](docs/adr/0003-alert-delivery-and-deduplication.md)
+
+## Week 3: Airflow orchestration
+
+WeatherFlow uses Apache Airflow 3.4.0 to schedule
+hourly weather ingestion and risk alert generation.
+
+### Initial setup
+
+Start the existing WeatherFlow warehouse:
+
+    docker compose up -d --wait warehouse
+
+Create the Airflow runtime directories:
+
+    mkdir -p orchestration/dags orchestration/logs orchestration/plugins orchestration/config
+
+Generate the local Airflow environment if it does
+not already exist:
+
+    python orchestration/setup_env.py
+
+Define the Airflow Compose helper in Git Bash:
+
+    af() {
+        docker compose \
+        -p weatherflow-airflow \
+        --project-directory orchestration \
+        --env-file orchestration/.env \
+        -f orchestration/docker-compose.yaml \
+        "$@"
+    }
+
+Build and initialise Airflow:
+
+    af build airflow-worker
+    af up -d --no-build airflow-init
+    af wait airflow-init
+
+Start the services:
+
+    af up -d --no-build
+    af ps
+
+Open http://localhost:8080 in a browser.
+
+The generated administrator credentials are stored
+privately in orchestration/.env.
+
+Enable weatherflow_hourly to activate hourly scheduling.
+
+### Failure handling
+
+Tasks retry twice with five-minute delays.
+
+Final failures generate a PostgreSQL alert and an
+application log message.
+
+The weatherflow_failure_demo DAG is intended only for
+controlled testing and should remain paused otherwise.
+
+### Stop Airflow
+
+    af stop
+
+This stops Airflow without deleting warehouse records
+or Airflow metadata volumes.
+
+### Documentation
+
+- [Task 3.4 acceptance evidence](docs/task_3_4_acceptance.md)
+- [ADR 0004: Airflow orchestration](docs/adr/0004-airflow-orchestration.md)
