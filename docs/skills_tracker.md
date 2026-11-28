@@ -4,7 +4,7 @@
 
 **Initial assessment:** 23 November 2026
 
-**Last updated:** 27 November 2026
+**Last updated:** 28 November 2026
 
 **Self-assessment scale:**
 - Beginner — Learning the fundamentals and requiring guidance.
@@ -288,3 +288,169 @@ greater technical confidence.
 5. Learn more about continuous integration.
 6. Complete the outstanding peer-review exchange.
 7. Maintain reliable data quality and technical documentation.
+
+---
+
+## Week 3 — Infrastructure, Orchestration and Multi-Source Data Engineering
+
+**Assessment date:** 28 November 2026
+
+The original self-assessment scale remains unchanged.
+
+These assessments reflect practical experience gained
+through guided WeatherFlow development. I continue to
+require guidance for complex implementations.
+
+### Core Programming and Development Skills
+
+| Skill | Current Level | Evidence of Learning | Next Steps |
+|---|---|---|---|
+| Python | Developing | Integrated a second provider and reused shared processing modules. | Implement new functions independently. |
+| Modular Programming | Developing | Separated provider extraction and normalisation from shared processing. | Improve architectural design skills. |
+| Configuration Management | Developing | Configured YAML thresholds and environment-based settings. | Practise environment-specific configuration. |
+| Git and GitHub | Developing | Completed six Week 3 technical pull requests. | Improve independent code review and collaboration. |
+| Command-Line Interfaces | Developing | Added source selection and verified pipeline exit codes. | Improve automated CLI coverage. |
+| Debugging | Developing | Investigated database, Docker, Airflow and dashboard issues. | Strengthen independent root-cause analysis. |
+| Technical Documentation | Developing | Created five ADRs and detailed acceptance evidence. | Improve documentation clarity and reproducibility. |
+
+### API Integration and Secrets Management
+
+| Skill | Current Level | Evidence of Learning | Next Steps |
+|---|---|---|---|
+| REST APIs | Developing | Integrated Open-Meteo and WeatherAPI. | Practise additional authenticated APIs. |
+| API Authentication | Developing | Configured WeatherAPI using an environment variable. | Explore additional authentication methods. |
+| Secrets Management | Developing | Protected credentials using ignored environment files. | Explore dedicated secrets managers. |
+| Credential Auditing | Developing | Scanned Git history, files, logs and stored records. | Learn automated secret detection. |
+| API Resilience | Developing | Implemented and tested transient retries and safe errors. | Explore rate-limit recovery strategies. |
+| Multi-Source Ingestion | Developing | Loaded two providers into one canonical fact table. | Practise integrating additional data sources. |
+| Pure Normalisers | Developing | Implemented provider-specific transformation functions. | Practise independent normaliser development. |
+| Reference Data | Developing | Added a mapping for 60 WeatherAPI condition codes. | Explore reference data versioning. |
+| Timezone Processing | Developing | Converted provider epoch timestamps to UTC. | Test daylight saving time edge cases. |
+
+### PostgreSQL and Database Engineering
+
+| Skill | Current Level | Evidence of Learning | Next Steps |
+|---|---|---|---|
+| PostgreSQL | Developing | Configured PostgreSQL 18 and verified analytical loading. | Practise administration and SQL independently. |
+| Psycopg 3 | Beginner | Used Python to connect to PostgreSQL and load data. | Practise connection and transaction handling. |
+| Dimensional Modelling | Developing | Preserved the weather star schema across database systems. | Explore more complex analytical models. |
+| PostgreSQL Upserts | Developing | Verified repeated loads with zero duplicate fact keys. | Practise writing upserts independently. |
+| Database Transactions | Developing | Used transactional loading and integration tests. | Study isolation and concurrency. |
+| SQL Analytics | Developing | Queried source counts, temperature differences and risk data. | Practise CTEs and window functions. |
+| Database Persistence | Developing | Verified persistence using a Docker volume. | Explore backup and restore procedures. |
+| Database Integrity | Developing | Verified fact uniqueness and relational integrity. | Automate operational integrity monitoring. |
+
+### Docker and Containerisation
+
+| Skill | Current Level | Evidence of Learning | Next Steps |
+|---|---|---|---|
+| Docker | Developing | Built and executed pipeline and dashboard containers. | Practise container lifecycle management. |
+| Dockerfile | Developing | Created reproducible application images. | Explore build optimisation. |
+| Docker Compose | Developing | Configured connected application and database services. | Practise multi-service deployments. |
+| Docker Networking | Beginner | Connected Airflow and pipeline services to the warehouse. | Improve understanding of network isolation. |
+| Docker Volumes | Developing | Verified persistent PostgreSQL storage. | Practise volume backup and recovery. |
+| Container Permissions | Beginner | Resolved non-root storage access issues. | Study Linux permissions independently. |
+| Reproducible Environments | Developing | Used Linux containers for integration testing. | Verify the final system from a clean clone. |
+
+### Airflow and Workflow Orchestration
+
+| Skill | Current Level | Evidence of Learning | Next Steps |
+|---|---|---|---|
+| Apache Airflow | Developing | Configured and executed an hourly WeatherFlow DAG. | Practise creating DAGs independently. |
+| DAG Dependencies | Developing | Sequenced Open-Meteo, WeatherAPI and risk alerts. | Explore branching and parallel workflows. |
+| Scheduling | Developing | Configured hourly execution and inspected run states. | Verify uninterrupted scheduling. |
+| Retry Policies | Developing | Verified two retries with five-minute delays. | Explore configurable recovery strategies. |
+| Failure Callbacks | Beginner | Implemented a PostgreSQL failure alert. | Practise independent callback development. |
+| CeleryExecutor and Redis | Beginner | Used a multi-service Airflow deployment. | Understand distributed task execution. |
+| Operational Monitoring | Developing | Inspected task logs, run durations and service health. | Explore centralised monitoring. |
+
+### Continuous Integration and Automated Testing
+
+| Skill | Current Level | Evidence of Learning | Next Steps |
+|---|---|---|---|
+| GitHub Actions | Developing | Configured automated testing on pushes and pull requests. | Build additional CI workflows independently. |
+| CI Quality Gates | Developing | Implemented a minimum 70% coverage threshold. | Explore branch protection and required checks. |
+| Pytest | Developing | Expanded the suite to 88 passing local tests. | Write additional tests independently. |
+| Integration Testing | Developing | Tested PostgreSQL, Docker and alert workflows. | Improve end-to-end coverage. |
+| Mock Testing | Developing | Tested missing credentials and provider request failures. | Expand exceptional-condition testing. |
+| Code Coverage | Developing | Achieved 85.61% overall coverage. | Improve CLI and WeatherAPI module coverage. |
+| Failure Testing | Developing | Verified intentional CI failure and Airflow retry behaviour. | Explore additional operational failure scenarios. |
+
+### Data Quality, Dashboard and Alerting
+
+| Skill | Current Level | Evidence of Learning | Next Steps |
+|---|---|---|---|
+| Automated Data Quality | Developing | Reused existing validation rules across two providers. | Explore reusable quality frameworks. |
+| Cross-Source Validation | Developing | Compared 120 city-hour pairs using a configurable threshold. | Explore additional reconciliation rules. |
+| Data Completeness | Developing | Prevented incomplete historical loads and verified archive recovery. | Develop systematic gap recovery. |
+| Streamlit | Developing | Built an analytical weather dashboard. | Create dashboards independently. |
+| Altair | Beginner | Corrected trend visualisation and displayed missing data appropriately. | Practise additional chart types. |
+| Data Visualisation | Developing | Displayed weather risk, trends and source disagreements. | Improve analytical storytelling. |
+| Risk Alerting | Developing | Implemented high-risk weather alerts. | Confirm delivery requirements. |
+| Alert Deduplication | Developing | Verified repeated executions do not duplicate alerts. | Explore notification delivery guarantees. |
+
+### Collaboration and Professional Development
+
+| Skill | Current Level | Evidence of Learning | Next Steps |
+|---|---|---|---|
+| Architecture Decisions | Developing | Documented five architectural decisions. | Practise comparing architectural trade-offs. |
+| Technical Self-Review | Developing | Reviewed staged changes and measurable acceptance evidence. | Improve independent code review. |
+| Peer Code Review | Beginner | Identified the assigned review partner in Week 2. | Complete the outstanding review exchange. |
+| Technical Communication | Developing | Documented implementation outcomes and limitations. | Practise independently explaining the full architecture. |
+
+## Week 3 Reflection on Skills Development
+
+During Week 3, I gained practical experience in
+containerisation, database engineering, orchestration,
+continuous integration and multi-source data processing.
+
+My existing data quality experience helped me understand
+cross-source consistency, data completeness, quality
+reporting and operational risk.
+
+I developed a stronger appreciation of the importance
+of reproducibility, credential security, automated
+testing and transparent failure reporting.
+
+I recognise that successfully completing guided
+implementations does not necessarily mean that I can
+yet reproduce every component independently.
+
+My priority is to consolidate this knowledge through
+further independent practice.
+
+## Week 3 Measured Evidence
+
+- 88 passing local automated tests.
+- 85.61% overall statement coverage.
+- Two integrated weather providers.
+- Five configured UK cities.
+- 4080 verified weather fact records.
+- Zero duplicate fact key groups.
+- 120 matched cross-source city-hours.
+- Maximum temperature disagreement of 2.10 C.
+- Zero disagreements above the configured 3 C threshold.
+- Three successful scheduled dual-source Airflow tasks.
+- Five architecture decision records.
+- Targeted credential security scans passed.
+- Six technical implementation pull requests merged.
+
+## Goals for Week 4
+
+1. Improve independent Python and SQL development.
+2. Consolidate PostgreSQL, Docker and Airflow knowledge.
+3. Verify final project reproducibility from a clean clone.
+4. Improve command-line and WeatherAPI test coverage.
+5. Strengthen operational monitoring and recovery skills.
+6. Improve technical presentation and analytical storytelling.
+7. Complete outstanding peer-review requirements.
+8. Prepare accurate portfolio documentation.
+
+## Week 3 Final Reproducibility Evidence
+
+- Fresh-clone Docker execution verified.
+- Seven-day historical backfill: 840 records.
+- Two dual-source runs: 1320 records each.
+- Zero duplicate fact key groups.
+- Clean-clone dashboard health check passed.
+- Final main branch GitHub Actions check passed.
