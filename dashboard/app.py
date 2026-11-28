@@ -576,15 +576,75 @@ else:
         aggfunc="mean",
     ).reindex(index=days, columns=cities)
 
+    def render_trend_chart(frame, y_title):
+        import altair as alt
+
+        chart_data = (
+            frame.rename_axis("uk_date")
+            .reset_index()
+            .melt(
+                id_vars="uk_date",
+                var_name="city_name",
+                value_name="value",
+            )
+        )
+
+        # Prevent lines connecting across missing dates.
+        chart_data["segment"] = (
+            chart_data["value"].isna()
+            .groupby(chart_data["city_name"])
+            .cumsum()
+        )
+
+        chart_data = chart_data.dropna(
+            subset=["value"]
+        )
+
+        chart = (
+            alt.Chart(chart_data)
+            .mark_line(point=True)
+            .encode(
+                x=alt.X(
+                    "uk_date:O",
+                    title="UK date",
+                    sort=list(days),
+                    scale=alt.Scale(domain=list(days)),
+                    axis=alt.Axis(labelAngle=-45),
+                ),
+                y=alt.Y(
+                    "value:Q",
+                    title=y_title,
+                ),
+                color=alt.Color(
+                    "city_name:N",
+                    title="City",
+                    scale=alt.Scale(domain=list(cities)),
+                ),
+                detail="segment:N",
+                tooltip=[
+                    "uk_date:O",
+                    "city_name:N",
+                    alt.Tooltip(
+                        "value:Q",
+                        title=y_title,
+                        format=".2f",
+                    ),
+                ],
+            )
+            .properties(height=320)
+        )
+
+        st.altair_chart(chart, width="stretch")
+
     left, right = st.columns(2)
 
     with left:
         st.subheader("Average temperature (°C)")
-        st.line_chart(temperature, point=True)
+        render_trend_chart(temperature, "Temperature (°C)")
 
     with right:
         st.subheader("Average wind speed (km/h)")
-        st.line_chart(wind, point=True)
+        render_trend_chart(wind, "Wind speed (km/h)")
 
     coverage = past.groupby(
         ["uk_date", "city_name"]
