@@ -163,3 +163,18 @@ Evidence:
 
 WeatherAPI orchestration remains a follow-up
 for Task 3.1.
+
+## Dual-source orchestration follow-up
+
+28 November 2026:
+
+- WeatherAPI task integrated.
+- DAG version v2.
+- All seven Airflow services healthy.
+- No DAG import errors.
+- Scheduled 19:00 UTC execution: SUCCESS.
+- All three tasks completed successfully in 11 seconds.
+
+Evidence:
+- [Dual-source graph](screenshots/airflow-dual-source-graph.png)
+- [Scheduled success](screenshots/airflow-dual-source-success.png)

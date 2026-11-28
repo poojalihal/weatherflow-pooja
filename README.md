@@ -1410,3 +1410,47 @@ or Airflow metadata volumes.
 
 - [Task 3.4 acceptance evidence](docs/task_3_4_acceptance.md)
 - [ADR 0004: Airflow orchestration](docs/adr/0004-airflow-orchestration.md)
+
+## Dual-source weather ingestion
+
+WeatherFlow supports Open-Meteo and WeatherAPI.
+
+Configure WEATHERAPI_KEY in your local .env file.
+Never commit the actual credential.
+
+Run both providers:
+
+~~~bash
+docker compose run --rm pipeline run
+~~~
+
+Run a single provider:
+
+~~~bash
+docker compose run --rm pipeline run --source open_meteo
+docker compose run --rm pipeline run --source weatherapi
+~~~
+
+The default source selection is all.
+
+Historical backfills continue to use Open-Meteo.
+
+Cross-source temperature disagreements above the
+configured 3 C threshold generate non-blocking
+data quality warnings.
+
+Both provider forecasts are retained in PostgreSQL.
+
+The hourly Airflow DAG executes:
+
+run_open_meteo -> run_weatherapi -> check_risk_alerts
+
+For an existing Airflow installation, synchronise
+WEATHERAPI_KEY from the project .env into orchestration/.env
+without regenerating other credentials. Rebuild and
+recreate the Airflow application containers before
+resuming the DAG.
+
+See:
+- [Task 3.1 acceptance](docs/task_3_1_acceptance.md)
+- [ADR 0005](docs/adr/0005-weatherapi-and-source-comparison.md)

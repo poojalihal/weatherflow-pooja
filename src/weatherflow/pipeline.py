@@ -1,15 +1,16 @@
 """Orchestrate historical and incremental WeatherFlow loads."""
 
 import logging
+import os
 
 from copy import deepcopy
 from datetime import date, datetime, timedelta, timezone
 
 from .extract import extract
-from .transform import transform
+from .transform import transform, normalise_weatherapi
 from .load import load
 from .postgres import load_postgres
-from .storage import load_wmo_codes, save_processed
+from .storage import load_wmo_codes, load_weatherapi_codes, save_processed
 from .validate import (
     CheckResult,
     DataQualityError,
@@ -29,6 +30,10 @@ from .windows import (
     plan_backfill,
     plan_incremental,
     resolve_backfill_dates,
+)
+
+from .weatherapi import (
+    WEATHERAPI_SOURCE, extract_weatherapi, cross_source_check,
 )
 
 logger = logging.getLogger(__name__)
@@ -82,14 +87,22 @@ def _execute(
                 "Database load cancelled."
             )
 
-        df = transform(
-            raw,
-            load_wmo_codes(),
-            ingested_at_utc=run_time.isoformat(
-                timespec="seconds"
-            ),
-            deduplicate_records=False,
-        )
+        if source == WEATHERAPI_SOURCE:
+            df = transform(
+                raw, load_weatherapi_codes(),
+                ingested_at_utc=run_time.isoformat(timespec="seconds"),
+                deduplicate_records=False,
+                normaliser=normalise_weatherapi,
+            )
+        else:
+            df = transform(
+                raw,
+                load_wmo_codes(),
+                ingested_at_utc=run_time.isoformat(
+                    timespec="seconds"
+                ),
+                deduplicate_records=False,
+            )
 
         df["source"] = source
 
@@ -144,6 +157,12 @@ def _execute(
             checks = error.results
 
         results.extend(checks)
+
+        if source == WEATHERAPI_SOURCE and not any(
+            result.severity == "fail" and not result.passed
+            for result in results
+        ):
+            results.append(cross_source_check(config, good))
 
         good_count = len(good)
         quarantine_count = len(bad)
@@ -293,10 +312,33 @@ def run(
     config: dict,
     *,
     incremental: bool = True,
+    source: str = "open_meteo",
 ) -> int:
-    """Run incremental forecast loading by default."""
+    """Dispatch providers into the same transform/validate/load pipeline."""
+    if source not in {"open_meteo", "weatherapi", "all"}:
+        raise ValueError("Unknown weather source")
+
+    key = os.getenv("WEATHERAPI_KEY", "").strip()
+    if source in {"weatherapi", "all"} and not key:
+        logger.error("WEATHERAPI_KEY is missing. Configure it in .env.")
+        return 1
+
+    if source == "all":
+        first = run(config, incremental=incremental, source="open_meteo")
+        if first != 0:
+            return first
+        return run(config, incremental=incremental, source="weatherapi")
 
     run_time = datetime.now(timezone.utc)
+
+    if source == "weatherapi":
+        return _execute(
+            config,
+            lambda: extract_weatherapi(config, run_time, key),
+            WEATHERAPI_SOURCE,
+            run_time,
+            incremental=True,
+        )
 
     def acquire():
 

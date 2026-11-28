@@ -112,3 +112,18 @@ Result: PASS.
 - Updated trend chart point visibility requires visual verification.
 - Synthetic alert evidence is not an actual weather warning.
 - External messaging delivery has not been implemented.
+
+## Dual-source dashboard follow-up
+
+28 November 2026:
+
+- WeatherAPI source comparison operational.
+- Cardiff comparison: six matching forecast hours.
+- Disagreement threshold: 3 C.
+- Above-threshold observations: zero.
+- Disagreement rate: 0.0 percent.
+- Temperature and wind trend chart correction verified.
+
+Evidence:
+- [Source comparison](screenshots/weatherflow-source-comparison.png)
+- [Weather trends](screenshots/weatherflow-weather-trends.png)

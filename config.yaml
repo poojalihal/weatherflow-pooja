@@ -14,6 +14,9 @@ api:
   - weather_code
   - is_day
   timezone: UTC
+weatherapi:
+  forecast_url: https://api.weatherapi.com/v1/forecast.json
+  forecast_days: 2
 cities:
 - name: Birmingham
   latitude: 52.48142
@@ -55,6 +58,7 @@ data_quality:
   wind_speed_min_kmh: 0
   freshness_max_hours: 3
   feels_like_max_difference_c: 15
+  cross_source_max_difference_c: 3
 backfill:
   default_days: 30
   archive_lag_days: 5
