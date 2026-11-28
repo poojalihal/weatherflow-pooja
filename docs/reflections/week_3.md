@@ -358,7 +358,6 @@ merged through Pull Request #16 as commit 618b0ce.
 The following acceptance matters still require
 confirmation or additional evidence:
 
-- Uninterrupted consecutive hourly Airflow scheduling.
 - Programme agreement on PostgreSQL-based alert delivery.
 - Outstanding Week 2 peer-review exchange.
 - Improved historical dashboard coverage.
@@ -448,3 +447,17 @@ data engineering systems.
 
 The verification used Docker on my existing machine,
 rather than a separate physical machine.
+
+## Final hourly scheduling verification
+
+I verified three consecutive automatically scheduled
+dual-source Airflow executions at 19:00, 20:00 and
+21:00 UTC on 28 November 2026.
+
+All nine task executions succeeded.
+
+This demonstrated successful hourly ingestion from
+both providers followed by automated risk checking.
+
+The final documentation pull request was also merged
+and its post-merge continuous integration checks passed.

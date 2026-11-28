@@ -98,3 +98,14 @@ Verify successful CI execution on main after merging.
 
 Mandatory branch protection is optional and has not
 yet been configured.
+
+## Final Week 3 CI verification
+
+- CI run 14: documentation commit SUCCESS.
+- CI run 15: Pull Request 17 SUCCESS.
+- CI run 16: merged main branch SUCCESS.
+- Merge commit: 1d8853b.
+- Final CI duration: 1 minute and 4 seconds.
+
+Evidence:
+[Final CI screenshot](screenshots/ci-week3-final-main-success.png).
