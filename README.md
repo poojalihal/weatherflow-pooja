@@ -1454,3 +1454,25 @@ resuming the DAG.
 See:
 - [Task 3.1 acceptance](docs/task_3_1_acceptance.md)
 - [ADR 0005](docs/adr/0005-weatherapi-and-source-comparison.md)
+
+## Week 3 final acceptance evidence
+
+- [Week 3 deliverables audit](docs/week3_deliverables_audit.md)
+- [Week 3 reflection](docs/reflections/week_3.md)
+- [Skills tracker](docs/skills_tracker.md)
+- [Final successful CI](docs/screenshots/ci-weatherapi-main-success.png)
+- [Clean-clone first run](docs/screenshots/week3-clean-clone-first-run.png)
+- [Clean-clone second run](docs/screenshots/week3-clean-clone-second-run.png)
+- [Clean-clone dashboard](docs/screenshots/week3-clean-clone-dashboard.png)
+
+The final clean-clone test loaded 840 historical
+records and 480 forecast records.
+
+Both dual-source executions maintained 1320 fact
+records with zero duplicate key groups.
+
+The dashboard health check and final merged
+GitHub Actions workflow passed.
+
+Remaining acceptance limitations are documented
+in the Week 3 deliverables audit.
