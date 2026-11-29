@@ -1,7 +1,358 @@
-# WeatherFlow – Data Engineering Project
+# WeatherFlow — Automated Weather Data Engineering Pipeline
 
 [![CI](https://github.com/poojalihal/weatherflow-pooja/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/poojalihal/weatherflow-pooja/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/badge/release-v1.0-blue)](https://github.com/poojalihal/weatherflow-pooja/tree/v1.0)
+![Python](https://img.shields.io/badge/Python-3.13-blue)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-blue)
+![Coverage](https://img.shields.io/badge/verified_coverage-85.61%25-green)
 
+## Week 4 — Final Project
+
+WeatherFlow is an automated, dual-source weather data engineering
+pipeline developed during a four-week Data Engineering Internship.
+
+The project addresses a practical business question:
+**Where and when might weather conditions make outdoor work risky?**
+
+WeatherFlow collects, validates, enriches and stores hourly weather
+observations and forecasts, providing an analytical warehouse,
+an interactive dashboard and risk-alert functionality.
+
+### Cities covered
+
+| City | Country |
+|---|---|
+| Birmingham | England |
+| Cardiff | Wales |
+| Edinburgh | Scotland |
+| London | England |
+| Manchester | England |
+
+## Key Features
+
+- Dual-source ingestion using Open-Meteo and WeatherAPI.
+- Historical backfills and watermark-based incremental extraction.
+- Raw JSON landing and partitioned Parquet storage.
+- Configurable data quality checks and invalid-row quarantine.
+- UTC observation timestamps and UK local calendar dimensions.
+- PostgreSQL dimensional modelling and transactional upserts.
+- Hourly Apache Airflow orchestration with retries.
+- Streamlit dashboard for outdoor work risk and weather analysis.
+- Database-backed alerts with duplicate-notification prevention.
+- Docker-based execution and GitHub Actions CI.
+- Automated unit and integration testing.
+- Architecture decision records and reproducibility evidence.
+
+## System Architecture
+
+```mermaid
+flowchart TD
+    A[Open-Meteo API] --> C[Python Extraction]
+    B[WeatherAPI] --> C
+    C --> D[Raw JSON Storage]
+    D --> E[Transform and Enrich]
+    E --> F{Data Quality Gate}
+    F -->|Invalid rows| G[Quarantine Parquet]
+    F -->|Validated records| H[Processed Parquet]
+    F --> I[DQ Reports]
+    H --> J[PostgreSQL 18 Warehouse]
+    J --> K[Streamlit Dashboard]
+    J --> L[Risk Alerts and Deduplication]
+    M[Apache Airflow] -. Hourly orchestration .-> C
+    M -. Schedule alerts .-> L
+    N[Docker Compose] -. Runtime environment .-> J
+    O[GitHub Actions] -. Automated testing .-> E
+    O -. Quality assurance .-> F
+```
+
+The shared processing architecture separates extraction,
+transformation, validation and loading. Historical and forecast
+records remain distinguishable by source.
+
+The fact table grain is one row per city, per hour, per source.
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Programming | Python 3.13, SQL |
+| Data ingestion | Requests, REST APIs |
+| Transformation | Pandas |
+| Storage | JSON, Apache Parquet, PyArrow |
+| Warehouse | PostgreSQL 18, Psycopg |
+| Orchestration | Apache Airflow 3.4.0 |
+| Containerisation | Docker, Docker Compose |
+| Dashboard | Streamlit, Altair |
+| Testing | Pytest, pytest-cov |
+| CI and version control | Git, GitHub, GitHub Actions |
+| Configuration | YAML, environment variables |
+| Documentation | Markdown, Mermaid, ADRs |
+
+SQLite and Jupyter Notebook were also used during the earlier
+development stages.
+
+## Repository Structure
+
+| Path | Purpose |
+|---|---|
+| src/weatherflow/ | Modular pipeline implementation |
+| dashboard/ | Streamlit dashboard |
+| orchestration/ | Airflow configuration and DAGs |
+| sql/ | Database schemas and analytical queries |
+| tests/ | Automated tests and fixtures |
+| docs/adr/ | Architecture decision records |
+| docs/reflections/ | Weekly and final learning reflections |
+| docs/screenshots/ | Verified implementation evidence |
+| notebooks/ | Exploratory data analysis |
+| config.yaml | Centralised pipeline configuration |
+| Dockerfile | Pipeline container definition |
+| Dockerfile.dashboard | Dashboard container definition |
+| docker-compose.yml | Warehouse and application services |
+| .github/workflows/ | Continuous integration workflows |
+| .env.example | Environment variable template |
+
+Generated data, databases, logs and actual credentials are
+excluded from version control.
+
+## Quick Start
+
+### Prerequisites
+
+- Git
+- Docker with Docker Compose
+- A WeatherAPI account and API key for dual-source ingestion
+- Python 3.13 for local development and Airflow environment setup
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/poojalihal/weatherflow-pooja.git
+cd weatherflow-pooja
+```
+
+To use the verified release code:
+
+```bash
+git checkout v1.0
+```
+
+### 2. Configure environment variables
+
+Create a local environment file from the supplied template
+if one does not already exist:
+
+```bash
+cp .env.example .env
+```
+
+Configure the database password and matching DATABASE_URL.
+Set WEATHERAPI_KEY using your own credential.
+
+Never commit or publicly display the actual .env file.
+
+### 3. Build and start the warehouse
+
+```bash
+docker compose build pipeline dashboard
+docker compose up -d --wait warehouse
+```
+
+### 4. Load historical weather data
+
+```bash
+docker compose run --rm pipeline backfill --days 7
+```
+
+### 5. Run both forecast providers
+
+```bash
+docker compose run --rm pipeline run
+```
+
+Alternatively, run a single provider:
+
+```bash
+docker compose run --rm pipeline run --source open_meteo
+docker compose run --rm pipeline run --source weatherapi
+```
+
+### 6. Start the dashboard
+
+```bash
+docker compose up -d dashboard
+```
+
+Open http://localhost:8501.
+
+### 7. Generate risk alerts
+
+```bash
+docker compose run --rm pipeline alerts
+```
+
+### 8. Enable hourly orchestration
+
+Follow the detailed Airflow installation instructions in the
+historical documentation below, under Week 3: Airflow orchestration.
+
+The weatherflow_hourly DAG executes:
+
+```text
+run_open_meteo -> run_weatherapi -> check_risk_alerts
+```
+
+Airflow is available at http://localhost:8080 after installation
+and successful service startup.
+
+### 9. Stop the application
+
+```bash
+docker compose down
+```
+
+Do not use down -v unless you intentionally want to delete
+the persistent warehouse volume.
+
+## Verified Results
+
+The following measurements are recorded acceptance-test results,
+not continuously updated operational metrics.
+
+| Metric | Verified result |
+|---|---:|
+| Latest complete automated test suite | 88 passed |
+| Overall statement coverage | 85.61% |
+| Minimum required coverage | 70% |
+| Historical thirty-day archive load | 3,600 facts |
+| Original warehouse acceptance snapshot | 4,080 facts |
+| Final isolated fresh-clone snapshot | 1,320 facts |
+| Duplicate key groups in acceptance checks | 0 |
+| Consecutive hourly Airflow runs | 3 successful |
+| Scheduled Airflow task executions | 9 successful |
+| Architecture decision records | 5 |
+| Final release CI | Passed |
+
+### Final fresh-clone acceptance
+
+Verified on 29 November 2026 against commit 19afbc5.
+
+A fresh GitHub clone and newly created, isolated PostgreSQL volume
+were used on the development laptop. Existing acceptance
+configuration and cached Docker image layers were reused.
+
+| Source | First execution | Second execution |
+|---|---:|---:|
+| Open-Meteo archive | 840 | 840 |
+| Open-Meteo forecast | 240 | 240 |
+| WeatherAPI forecast | 240 | 240 |
+| Total fact records | 1,320 | 1,320 |
+| Duplicate key groups | 0 | 0 |
+
+All five historical requests succeeded. Both forecast executions
+completed successfully with zero quarantined records.
+
+During the demonstrated incremental run, Open-Meteo extracted
+15 records rather than 240, a 93.75% reduction for that window.
+
+The dashboard HTTP health check returned ok.
+
+These results demonstrate reproducibility in an isolated environment
+and record-count idempotency. Independent-machine reproducibility
+has not been verified.
+
+## Dashboard and Orchestration
+
+### Streamlit dashboard
+
+![WeatherFlow dashboard](docs/screenshots/week3-clean-clone-dashboard.png)
+
+The dashboard displays outdoor work risk, weather trends,
+source comparisons, data freshness and data quality summaries.
+Missing observations are identified rather than treated as safe.
+
+### Apache Airflow
+
+![Successful Airflow execution](docs/screenshots/airflow-dual-source-2100-success.png)
+
+Three consecutive automatically scheduled hourly runs succeeded
+on 28 November 2026, with all nine task executions successful.
+
+### Continuous integration
+
+![Successful CI workflows](docs/screenshots/ci-week3-final-main-success.png)
+
+The final release commit 19afbc5 also passed GitHub Actions
+workflow run 19.
+
+[View GitHub Actions](https://github.com/poojalihal/weatherflow-pooja/actions)
+
+## Architecture Decisions
+
+- [ADR 0001 — PostgreSQL warehouse](docs/adr/0001-postgresql-warehouse.md)
+- [ADR 0002 — Containerise the pipeline](docs/adr/0002-containerise-pipeline.md)
+- [ADR 0003 — Alert delivery and deduplication](docs/adr/0003-alert-delivery-and-deduplication.md)
+- [ADR 0004 — Airflow orchestration](docs/adr/0004-airflow-orchestration.md)
+- [ADR 0005 — WeatherAPI and source comparison](docs/adr/0005-weatherapi-and-source-comparison.md)
+
+## Known Limitations and Future Improvements
+
+- Partial historical extraction failure can block the entire backfill.
+- CLI date validation requires clearer error handling and mutually
+  exclusive date arguments.
+- Direct automated CLI coverage remains outstanding.
+- Peer-review feedback has been received, but the requested fixes
+  and reviewed follow-up PR are deferred.
+- Alert delivery currently uses PostgreSQL and application logs;
+  programme agreement for this fallback remains outstanding.
+- Historical coverage gaps can affect dashboard trend comparisons.
+- WeatherAPI historical availability depends on subscription access.
+- WeatherAPI-specific test coverage can be improved.
+- Independent-machine reproduction and larger-scale performance
+  testing remain future work.
+
+WeatherFlow is an internship project and analytical decision-support
+prototype, not a certified occupational safety system.
+
+## Release and Programme Status
+
+The annotated v1.0 tag identifies the verified application code
+at commit 19afbc5.
+
+The final fresh-clone verification and release were completed after
+the original 25 November 2026 code-freeze deadline.
+
+Late assessment and acceptance remain subject to the programme lead.
+The original release tag has not been backdated or moved.
+
+## Project Documentation
+
+- [Data dictionary](docs/data_dictionary.md)
+- [Entity relationship diagram](docs/erd.md)
+- [Reference architecture](docs/reference_architecture.md)
+- [Reference critique](docs/reference_critique.md)
+- [Week 3 acceptance audit](docs/week3_deliverables_audit.md)
+- [Week 1 reflection](docs/reflections/week_1.md)
+- [Week 2 reflection](docs/reflections/week_2.md)
+- [Week 3 reflection](docs/reflections/week_3.md)
+- [Final reflection](docs/reflections/final.md)
+- [Skills tracker](docs/skills_tracker.md)
+
+## Author
+
+Pooja Lihal
+
+Developed as part of a Data Engineering Internship.
+
+---
+
+## Historical Development and Acceptance Evidence
+
+<details>
+<summary>Expand detailed Week 1–3 implementation and testing history</summary>
+
+The following sections preserve the project's development history.
+Measurements and implementation descriptions reflect their original
+development stages unless a subsequent update is explicitly stated.
 
 ## Project Overview
 
@@ -1159,8 +1510,10 @@ same transformation, validation and loading functions.
 
 Technical acceptance criteria have been satisfied.
 
-Peer review remains pending until a review exchange
-has been completed and received feedback addressed.
+Peer-review feedback was subsequently received from
+@potamv01 after the original PR was merged.
+The requested backfill and CLI fixes remain deferred.
+A reviewed follow-up PR is still outstanding.
 
 ## Week 3: PostgreSQL warehouse
 
@@ -1257,8 +1610,8 @@ by the container user.
 - Two containerised runs retained 3840 fact records.
 - Invalid date range returned exit code 1.
 
-The WeatherAPI missing-key acceptance test is deferred
-until Task 3.1.
+The WeatherAPI missing-key acceptance test was
+subsequently completed during Task 3.1.
 
 Additional documentation:
 
@@ -1329,7 +1682,9 @@ This does not remove PostgreSQL warehouse data.
 - Five cities and 3840 warehouse records displayed.
 - End-to-end alert generation and deduplication passed.
 
-### Outstanding integration
+### Subsequent integration
+
+The following items were subsequently implemented:
 
 - WeatherAPI source comparison: Task 3.1.
 - Airflow failure notifications: Task 3.4.
@@ -1491,3 +1846,5 @@ and CI run 16 passed on merge commit 1d8853b.
 - [Airflow scheduling evidence](docs/screenshots/airflow-three-consecutive-successful-runs.png)
 - [Final CI evidence](docs/screenshots/ci-week3-final-main-success.png)
 - [Final Week 3 audit](docs/week3_deliverables_audit.md)
+
+</details>
