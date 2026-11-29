@@ -269,4 +269,3 @@ opportunities in data engineering.
 - [Week 3 acceptance audit](../week3_deliverables_audit.md)
 - [Architecture decision records](../adr/)
 - [WeatherFlow v1.0](https://github.com/poojalihal/weatherflow-pooja/tree/v1.0)
-
